@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HotelCloud - Sistema de Reservas de Hoteles y Casas de Huéspedes</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <header class="navbar">
+    <a href="#" class="nav-brand">
+      Hotel<span>Cloud</span>
+    </a>
+
+    <div class="nav-actions">
+      <!-- Menú de Usuario Logueado -->
+      <div id="user-menu" class="user-menu" style="display: none;">
+        <span id="user-role-badge" class="badge-role"></span>
+        <span id="user-name" class="user-name-label"></span>
+        <button class="btn btn-outline btn-sm" onclick="handleVerifyToken()">Verificar Token</button>
+        <button class="btn btn-danger btn-sm" onclick="handleLogout()">Salir</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CONTENEDOR PRINCIPAL -->
+  <main class="container">
+
+    <!-- ============================================================ -->
+    <!-- VISTA 1: LOGIN Y REGISTRO (Visible cuando NO hay sesión)     -->
+    <!-- ============================================================ -->
+    <section id="auth-section" class="auth-wrapper">
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1>Sistema de Reservas de Hoteles y Casas de Huéspedes</h1>
+        </div>
+
+        <div class="auth-tabs">
+          <button id="tab-login" class="auth-tab active" onclick="switchTab('login')">Iniciar Sesión</button>
+          <button id="tab-register" class="auth-tab" onclick="switchTab('register')">Crear Cuenta</button>
+        </div>
+
+        <!-- FORMULARIO DE LOGIN -->
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label for="login-email">Correo Electrónico</label>
+            <input type="email" id="login-email" required placeholder="usuario@alumno.mx" />
+          </div>
+          <div class="form-group">
+            <label for="login-password">Contraseña</label>
+            <input type="password" id="login-password" required placeholder="Tu contraseña" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Ingresar</button>
+        </form>
+
+        <!-- FORMULARIO DE REGISTRO -->
+        <form id="register-form" style="display: none;" onsubmit="handleRegister(event)">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reg-nombre">Nombre(s)</label>
+              <input type="text" id="reg-nombre" required placeholder="Juan" />
+            </div>
+            <div class="form-group">
+              <label for="reg-apellidos">Apellidos</label>
+              <input type="text" id="reg-apellidos" required placeholder="Pérez" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="reg-email">Correo Electrónico</label>
+            <input type="email" id="reg-email" required placeholder="usuario@alumno.mx" />
+          </div>
+          <div class="form-group">
+            <label for="reg-password">Contraseña</label>
+            <input type="password" id="reg-password" required placeholder="Mínimo 6 caracteres" />
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Registrarme</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================ -->
+    <!-- VISTA 2: PANEL PRINCIPAL (Visible al iniciar sesión)         -->
+    <!-- ============================================================ -->
+    <section id="dashboard-section" style="display: none;">
+      <div class="session-banner">
+        <div>
+          <h2 id="welcome-title">Sesión Activa</h2>
+          <p class="session-sub">Autenticado en <code>bdgu_2022630310</code> mediante <code>ms-usuarios (:8081)</code></p>
+        </div>
+        <div class="token-box">
+          <span class="token-label">ID Usuario: <strong id="info-id">-</strong></span>
+          <span class="token-label">Token Activo (40 chars): <code id="info-token">-</code></span>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h3>Arquitectura de Microservicios y Bases de Datos (Listas para los siguientes módulos)</h3>
+      </div>
+
+      <div class="modules-grid">
+        <!-- Microservicio Catálogo -->
+        <div class="module-card">
+          <div class="module-badge badge-blue">Catálogo (:8082)</div>
+          <h4>Hoteles y Habitaciones</h4>
+          <p>Base de datos: <code>bdgc_2022630310</code></p>
+          <ul class="module-list">
+            <li><strong>Tabla <code>hoteles</code>:</strong> Registro de hoteles y casas de huéspedes por ciudad y administrador.</li>
+            <li><strong>Tabla <code>habitaciones</code> y <code>fotos_habitaciones</code>:</strong> Tipo, capacidad, precio por noche y fotografías (<code>LONGBLOB</code>).</li>
+          </ul>
+        </div>
+
+        <!-- Microservicio Reservas -->
+        <div class="module-card">
+          <div class="module-badge badge-green">Reservas (:8083)</div>
+          <h4>Motor de Reservas y Disponibilidad</h4>
+          <p>Base de datos: <code>bdgr_2022630310</code></p>
+          <ul class="module-list">
+            <li><strong>Tabla <code>reservas</code>:</strong> Búsqueda de disponibilidad por fechas y control de concurrencia contra sobreventa.</li>
+            <li><strong>Tabla <code>bloqueos_fechas</code>:</strong> Bloqueo de fechas no disponibles y panel de ocupación e historial.</li>
+          </ul>
+        </div>
+
+        <!-- Microservicio Notificaciones -->
+        <div class="module-card">
+          <div class="module-badge badge-red">Notificaciones (:8084)</div>
+          <h4>Cola de Mensajes y Correos</h4>
+          <p>Base de datos: <code>bdgn_2022630310</code></p>
+          <ul class="module-list">
+            <li><strong>Tabla <code>notificaciones_correo</code>:</strong> Confirmaciones y cancelaciones de reserva procesadas mediante cola de mensajes.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- CONTENEDOR DE NOTIFICACIONES TOAST -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
